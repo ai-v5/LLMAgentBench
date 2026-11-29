@@ -2,7 +2,7 @@
 
 本目录包含公开合成输入的汇总，以及用户明确授权公开的混合题库总体计数和耗时。它们不代表完整模型排名或实测人工节省。
 
-- `fixture-smoke-r2`、`fixture-smoke-r3`、`fixture-smoke-r4`：评估器自身的正、负及修复对照，不是模型运行。不同目录保留各自的引擎指纹。
+- `fixture-smoke-r4`：评估器自身的正、负及修复对照，标记为 `FIXTURE_SMOKE`。r2 与 r3 的原始报告、汇总、题包和夹具配置保留在各自提交，分别见 [r2 (`4c9842f`)](https://github.com/ai-v5/LLMAgentBench/tree/4c9842f/results/fixture-smoke-r2) 和 [r3 (`0011583`)](https://github.com/ai-v5/LLMAgentBench/tree/0011583/results/fixture-smoke-r3)。旧版工具模式 smoke 的 [v3 清单](https://github.com/ai-v5/LLMAgentBench/blob/93a0bb7/examples/agent-tools/pack-20261115-v3.json) 可从 `93a0bb7` 取回。
 - `native-smoke-r4`：Codex 和 DSH 的完整四题合成 smoke。DSH 的一项保留为格式错误：该版本未解析单个 Markdown JSON 代码块。结果保持原始状态，未事后改分。
 - `dsh-explanation-r5`：修复解析器后，对同一道说明题重新执行的单项 DSH smoke。它与完整四题运行采用不同引擎版本及 pack，不应合并计算通过率或比较排名。
 - `terra-1017-public-r1`：Terra/Codex 与 DSH 1017 在四道公开合成题各重复三次的历史 smoke（该模型已于 2026-11-11 下线，行已从站点删除）；执行时引擎对应提交 `462bbf77c2ed0e5e33c4678fc60b89287ec0f478`。报告在修正计时说明后由原始收据重新渲染，数值未改。单次实验不代表完整 Agent 能力或稳定排名。
