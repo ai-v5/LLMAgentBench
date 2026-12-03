@@ -111,18 +111,16 @@ for (const [tag, effort, label, model, offset] of EXP) {
 }
 
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const table = html.match(/<table class="results-table">([\s\S]*?)<\/table>/);
+const table = html.match(/<table class="leaderboard">([\s\S]*?)<\/table>/);
 assert.ok(table, 'The results must remain a semantic table');
 assert.equal((html.match(/<table\b/g) || []).length, 1);
 assert.equal((table[1].match(/scope="col"/g) || []).length, 4);
-assert.equal((table[1].match(/data-result-row=/g) || []).length, ROWS);
-for (const key of ['label', 'publicFirst', 'overallFirst', 'tokens']) {
-  assert.match(table[1], new RegExp('<button[^>]*type="button"[^>]*data-sort-key="' + key + '"'));
-}
-for (const field of ['data-public-first', 'data-public-final', 'data-all-first', 'data-all-final',
-  'data-token-rate', 'data-pack']) {
-  assert.equal((table[1].match(new RegExp(field + '=', 'g')) || []).length, ROWS, field);
-}
+assert.match(table[1], /<th scope="col" aria-sort="descending">试评得分<\/th>/);
+const scores = Array.from(table[1].matchAll(/class="score-value">([\d.]+)<\/span>/g), match => Number(match[1]));
+assert.ok(scores.length > 0);
+assert.equal(scores.length, (table[1].match(/scope="row"/g) || []).length);
+assert.ok(scores.every(score => Number.isFinite(score) && score >= 0 && score <= 100));
+assert.deepEqual(scores, scores.slice().sort((a, b) => b - a));
 assert.doesNotMatch(table[1], /engineering-1017-efforts/, 'Old 1017 rows must be gone');
 assert.doesNotMatch(html, /engineering-public-luna-sol-r1/, 'The old Sol result must not be linked');
 const report = fs.readFileSync(path.join(root, 'results/20261111-model-results.md'), 'utf8');

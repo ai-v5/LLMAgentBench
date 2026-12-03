@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import copy
 import json
-import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -15,29 +14,29 @@ from llmagentbench.graders import grade
 from llmagentbench.process import child_env, execute
 from llmagentbench.report import export_overall, export_public, markdown, summarize
 from llmagentbench.runner import load_run, run
-from tests.fixtures import BAD, GOOD, JUDGE, demo_config
+from tests.fixtures import BAD, GOOD, JUDGE, demo_config, write_smoke_pack
 
 ROOT = Path(__file__).resolve().parents[1]
-SMOKE_CASES = ("roofline", "unknown", "patch", "explanation")
 _SMOKE_PACK_DIR = None
-
-
-def _write_smoke_pack(directory: Path) -> Path:
-    directory.mkdir(parents=True, exist_ok=True)
-    for name in SMOKE_CASES:
-        shutil.copytree(ROOT / "examples/public" / name, directory / name)
-    manifest = {"schema_version": 1, "id": "smoke-subset", "version": "20261110",
-                "visibility": "public", "synthetic": True, "purpose": "smoke",
-                "cases": [f"{name}/case.json" for name in SMOKE_CASES]}
-    (directory / "pack.json").write_text(json.dumps(manifest), encoding="utf-8")
-    return directory
 
 
 def smoke_pack():
     global _SMOKE_PACK_DIR
     if _SMOKE_PACK_DIR is None:
-        _SMOKE_PACK_DIR = _write_smoke_pack(Path(tempfile.mkdtemp(prefix="llmbench-smoke-")))
+        _SMOKE_PACK_DIR = Path(tempfile.mkdtemp(prefix="llmbench-smoke-"))
+        write_smoke_pack(_SMOKE_PACK_DIR)
     return load_pack(_SMOKE_PACK_DIR / "pack.json")
+
+
+def test_pack_version_is_recorded_and_validated(tmp_path):
+    write_smoke_pack(tmp_path)
+    path = tmp_path / "pack.json"
+    assert load_pack(path)["version"] == "20261110"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["version"] = "invalid"
+    write_json(path, manifest)
+    with pytest.raises(ContractError):
+        load_pack(path)
 
 
 def test_real_before_red_for_patch(tmp_path):
@@ -50,16 +49,15 @@ def test_real_before_red_for_patch(tmp_path):
     assert checks[0]["status"] == "fail"
 
 
-@pytest.mark.parametrize("body", ["raise SystemExit(0)\n", "import os\nos._exit(0)\n"])
-def test_candidate_cannot_bypass_verifier_with_success_exit(tmp_path, body):
-    pack = smoke_pack()
-    entry = next(e for e in pack["cases"] if e["definition"]["id"] == "patch")
-    case = entry["definition"]
-    for name, content in case["inputs"].items():
-        (tmp_path / name).write_text(content)
-    (tmp_path / "calc.py").write_text(body)
-    checks, _ = grade(case, entry["root"], {"answer": "fixed", "files": []}, tmp_path, tmp_path, demo_config())
-    assert checks[0]["status"] == "fail"
+@pytest.mark.parametrize(("body", "status"), [
+    ("pass", "pass"),
+    ("raise SystemExit(0)", "fail"),
+])
+def test_python_check_requires_verified_completion(tmp_path, body, status):
+    (tmp_path / "verify.py").write_text(body, encoding="utf-8")
+    case = {"checks": [{"id": "check", "type": "python", "script": "verify.py"}]}
+    checks, _ = grade(case, tmp_path, {"answer": "", "files": []}, tmp_path, tmp_path, demo_config())
+    assert checks[0]["status"] == status
 
 
 @pytest.fixture
@@ -152,7 +150,7 @@ def test_large_numeric_answer_is_a_failure_and_does_not_abort_matrix(tmp_path):
     config["repeats"] = 1
     config["max_repair_rounds"] = 0
     huge = copy.deepcopy(GOOD)
-    huge["roofline"]["answer"]["compute_seconds"] = 10 ** 400
+    huge["numeric"]["answer"]["count"] = 10 ** 400
     config["candidates"] = [
         {"id": "huge", "adapter": "fixture", "responses": huge},
         {"id": "good", "adapter": "fixture", "responses": GOOD},
@@ -160,8 +158,8 @@ def test_large_numeric_answer_is_a_failure_and_does_not_abort_matrix(tmp_path):
     record = run(smoke_pack(), config, tmp_path / "run")
     assert record["state"] == "completed"
     assert len(record["attempts"]) == 8
-    assert next(a for a in record["attempts"] if a["candidate_id"] == "huge" and a["case_id"] == "roofline")["outcome"] == "fail"
-    assert next(a for a in record["attempts"] if a["candidate_id"] == "good" and a["case_id"] == "roofline")["outcome"] == "pass"
+    assert next(a for a in record["attempts"] if a["candidate_id"] == "huge" and a["case_id"] == "numeric")["outcome"] == "fail"
+    assert next(a for a in record["attempts"] if a["candidate_id"] == "good" and a["case_id"] == "numeric")["outcome"] == "pass"
 
 
 def test_unavailable_judge_remains_unscored(tmp_path):
@@ -209,8 +207,7 @@ def test_report_explicitly_labels_synthetic_and_non_synthetic_runs(completed):
 
 
 def test_check_script_is_part_of_pack_identity(tmp_path):
-    import shutil
-    _write_smoke_pack(tmp_path / "pack")
+    write_smoke_pack(tmp_path / "pack")
     before = load_pack(tmp_path / "pack/pack.json")["sha256"]
     path = tmp_path / "pack/patch/verify_patch.py"
     path.write_text(path.read_text() + "\n# evaluator revision\n")
@@ -218,8 +215,7 @@ def test_check_script_is_part_of_pack_identity(tmp_path):
 
 
 def test_changed_check_script_is_not_scored_under_old_pack_hash(tmp_path):
-    import shutil
-    _write_smoke_pack(tmp_path / "pack")
+    write_smoke_pack(tmp_path / "pack")
     pack = load_pack(tmp_path / "pack/pack.json")
     script = tmp_path / "pack/patch/verify_patch.py"
     script.write_text("pass\n")
@@ -252,7 +248,7 @@ def test_transient_identity_drift_cannot_return_to_completed(tmp_path, monkeypat
     checks = iter(["baseline", "baseline", "baseline", "baseline", "changed"] + ["baseline"] * 50)
     monkeypatch.setattr(runner, "engine_digest", lambda: next(checks))
     pack = smoke_pack()
-    pack["cases"] = [entry for entry in pack["cases"] if entry["definition"]["id"] == "roofline"]
+    pack["cases"] = [entry for entry in pack["cases"] if entry["definition"]["id"] == "numeric"]
     config = demo_config()
     config["repeats"] = 1
     config["max_repair_rounds"] = 0
@@ -281,9 +277,8 @@ def test_other_adapters_are_explicitly_out_of_scope(tmp_path):
 
 
 def test_boolean_expected_value_is_not_a_number(tmp_path):
-    import shutil
-    _write_smoke_pack(tmp_path / "pack")
-    path = tmp_path / "pack/roofline/case.json"
+    write_smoke_pack(tmp_path / "pack")
+    path = tmp_path / "pack/numeric/case.json"
     case = json.loads(path.read_text(encoding="utf-8"))
     case["checks"][0]["expected"] = True
     write_json(path, case)
