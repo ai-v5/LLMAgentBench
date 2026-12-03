@@ -16,32 +16,24 @@ Codex 候选可显式配置 `"local_lookup_audit": "cli_items_v1"`，配置关�
 
 ## 运行
 
-Python 3.11+，运行时只有标准库。在仓库根目录执行，无需安装依赖。
+Python 3.11+，运行时只有标准库。测试执行器使用 `python -m pytest`。运行实际评测时，将 `$pack` 设为已有题包清单的路径，`$runDir` 设为新运行的输出目录。私有运行保存在对应私仓或仓库外。
 
 ```powershell
-python -m llmagentbench validate --pack pack.json
-python -m llmagentbench run --pack pack.json --config configs/fixture-smoke.json --out .bench-runs/demo
-python -m llmagentbench report --run .bench-runs/demo
-python -m llmagentbench export-public --run .bench-runs/demo --out results/demo
-python -m pytest
+$pack = Read-Host '题包清单路径'
+$runDir = Read-Host '新运行目录'
+python -m llmagentbench validate --pack $pack
+python -m llmagentbench run --pack $pack --config configs/codex.example.json --out $runDir
+python -m llmagentbench report --run $runDir
 ```
 
-夹具包含正确、错误和首次错误后修复的候选，用于测试评估器。它不是模型测量。pytest 是开发测试依赖。
-
-真实 Codex 使用已有 CLI 登录状态：
-
-```powershell
-python -m llmagentbench run --pack pack.json --config configs/codex.example.json --out .bench-runs/codex
-```
-
-`configs/codex-sol-luna-max.json` 固定了本轮 Sol/Luna 的模型请求、裁判、预算、修复次数和随机顺序，可与公开合成题包一起运行。题包、验收器、引擎和执行器指纹随收据保存；LLM 输出及 LLM 裁判可能波动，模型服务端身份和客户端版本也可能变化，因此重跑不保证逐字输出或相同分数。涉及未公开题目的完整运行需要有权访问独立私仓。
+Codex 使用已有 CLI 登录状态。题包、验收器、引擎和执行器指纹随收据保存。
 
 DSH 安装与路由按本机已有配置准备。复制 `configs/dsh.example.json` 到忽略的 `local/`，填写实际 provider/model/profile。凭据仍由 DSH 原有配置管理。每次新建 headless 会话，用命令本地的 overlay 固定模型和只读策略，不操作已有会话。
 
 ```powershell
 # 如 dsh 不在 PATH，变量内容为原生命令及入口参数组成的 JSON 数组。
 $env:BENCH_DSH_LAUNCHER = '["C:/Tools/node.exe","C:/Tools/dsh/bin.js"]'
-python -m llmagentbench run --pack pack.json --config local/dsh.json --out .bench-runs/dsh
+python -m llmagentbench run --pack $pack --config local/dsh.json --out $runDir
 ```
 
 Windows Desktop 安装可用其原生 Electron 可执行文件和随附 CLI JS 入口，并设 `electron_run_as_node: true`；不使用 `.cmd`/`.bat` 或 shell 拼接。profile 必须预先准备，评估器不修改它。新会话会由 DSH 持久保存。
@@ -53,7 +45,7 @@ Kimi 使用本机 Daimon 的非交互 prompt 入口。复制 `configs/kimi.examp
 ```powershell
 $env:BENCH_KIMI_LAUNCHER = '["powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-File","C:/Tools/kimi-daimon.ps1","--node","C:/Tools/Kimi.exe"]'
 $env:BENCH_KIMI_CONFIG = Join-Path $env:USERPROFILE '.kimi/daimon/config.json'
-python -m llmagentbench run --pack pack.json --config local/kimi.json --out .bench-runs/kimi
+python -m llmagentbench run --pack $pack --config local/kimi.json --out $runDir
 ```
 
 Kimi 候选必须固定 `model`、`reasoning_effort` 和 `local_lookup_audit: "kimi_wire_v1"`。提示要求只输出一个严格的 `{answer, files}` JSON 对象；适配器只移除明确的 Daimon 运行日志并允许合法多行 JSON，代码围栏、前后夹杂文本、多个 JSON 或字段不合格会作为 case 失败。Daimon 会异步改写配置文件的长批次可在候选中提供运行前计算的 `config_identity_sha256`，把启动配置身份冻结在收据中。适配器把 `answer/files` 解析为统一响应，读取单次 wire 收据的 model、thinking、usage 和工具事件摘要；报告到工具调用、wire 缺失或配置不匹配时，该轮为 error。wire 审计是客户端事件观察，不等于操作系统文件隔离；默认工作目录由 Kimi 配置决定，严格隔离需要在独立运行环境中验证。长批次应使用独立的 `KIMI_SHARE_DIR`，避免与桌面 Kimi 的 daemon 状态和锁相互污染。
@@ -74,10 +66,6 @@ python -m llmagentbench run --pack ../private-cases/packs/example/pack.json --co
 
 在用户明确授权公开总体数量和耗时时，可用 `export-overall` 合并完整运行：它只输出显式指定的公开候选名称、总体数量和耗时，不输出题目、题号、分类、私有 pack 元数据或原始收据。必须提供 `--allow-private-aggregate` 才能纳入私有运行；发布前仍需审查精确输出内容。
 
-`pack.json` 是公开题库索引（13 道合成题，版本 20261115）。绘图题的静态检查已修正；旧版 20261111 的运行与修订后的题包不是同一题包，不能逐位复用评分。静态检查不证明绘图的视觉效果或动作质量。题目覆盖代码修改、问题排查、代码评审、性能分析和绘图。代码题限制在提示中列明的无导入 Python 子集，验收前检查语法树；这些案例仍不是完整终端 Agent 任务。历史评测口径见 [运行与发布规范](docs/RUNBOOK.md)。
-
-`examples/agent-tools/pack-20261116-v8.json` 是 7 道公开合成的工具模式 smoke，覆盖结果统计、实测证据、代码修复与评审、运行环境排障、性能窗口和并行配置；它不是经校准的代表性题库，也不构成模型排名。历史 v4–v7 的形状匹配检查可能被候选代码改动检查状态而误判；v6/v7 检查脚本单独执行时还可被提前退出，但评测器外层完成校验能拦截这种退出。v4–v7 的性能窗口评分器可能漏掉混合窗口吞吐；保留历史题包与原收据，但受影响的旧评分不能用作有效结果。v8 针对已复现的反例修订题面和检查，旧试跑未因此变成 v8 的新模型调用；检查进程分离不构成恶意代码沙箱。运行时使用不带 `local_lookup_audit` 的 Codex 或 DSH 配置，另建输出目录。`workspace_tools` 仅接受 `candidate` 或 `smoke` 用途，不与 `response_patch` 结果合并。联网任务应记录来源与访问情况；外部页面变化和工具故障不能当作模型逻辑错误。
-
 需要企业 CA 时，可通过候选配置的 `pass_env` 传入已有 `NODE_EXTRA_CA_CERTS` 环境变量；工具模式收据记录 CA 文件摘要，不记录本机路径。不要为通过联网检查关闭证书校验。
 
 ## 指标
@@ -93,7 +81,7 @@ python -m llmagentbench run --pack ../private-cases/packs/example/pack.json --co
 
 ## 网站
 
-GitHub Pages 从 `main` 分支的仓库根目录发布。网页由 `index.html` 和 `site/` 构成，展示同一轮公开合成题得分和经用户授权的全部题目总体得分；验证文件位于网站根目录。
+GitHub Pages 从 `main` 分支的仓库根目录发布。网页由 `index.html` 和 `site/` 构成，展示算子性能建模试评得分；验证文件位于网站根目录。
 
 输出 token 汇总由校验过的原始收据生成，只含各候选调用次数、输出 token 总数和累计候选调用耗时，不包含裁判调用或逐题记录：
 
@@ -101,7 +89,7 @@ GitHub Pages 从 `main` 分支的仓库根目录发布。网页由 `index.html` 
 python -m scripts.export_public_token_usage --run .bench-runs/public-run --summary results/public-run/summary.json --out results/public-run/token-usage.json
 ```
 
-多个公开合成运行可重复传入 `--run`，必须具有一致的引擎、配置、候选和裁判，并先用 `export-overall` 生成对应汇总。仅已完成的公开合成运行可以导出 token 数据；缺失任一候选调用的 token 数据时不计算部分速率。网页核对公开汇总、token 汇总和条件核验信息后，显示输出 token 数除以累计调用耗时；此客户端速率包含启动和等待，不是服务端纯解码速度。发布新结果时更新 `site/app.js` 的数据路径及条件核验信息，运行 `node tests/site_contract.test.cjs` 检查数据口径和加载失败处理，并审查准确的发布内容。
+多个公开合成运行可重复传入 `--run`，必须具有一致的引擎、配置、候选和裁判，并先用 `export-overall` 生成对应汇总。仅已完成的公开合成运行可以导出 token 数据；缺失任一候选调用的 token 数据时不计算部分速率。历史汇总中的客户端速率为输出 token 数除以累计调用耗时，包含启动和等待。
 
 `scripts/verify_suite_comparison.py` 可检查两份已完成的私有套件收据是否使用相同题包、引擎、驱动、预算和裁判配置；输出仅包含比较状态与请求的模型名称，不导出题目明细。客户端执行文件变化会单独标注，不能当作完全相同的执行环境。
 

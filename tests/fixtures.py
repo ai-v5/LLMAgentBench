@@ -1,19 +1,54 @@
-"""Synthetic adapter answers; these are evaluator tests, never model measurements."""
+"""Synthetic inputs for evaluator regressions."""
+from pathlib import Path
+
+from llmagentbench.contracts import write_json
 
 
 GOOD = {
-    "roofline": {"answer": {"compute_seconds": 0.01, "memory_seconds": 0.04, "lower_bound_seconds": 0.04, "evidence": "ANALYTICAL_ESTIMATE"}},
-    "unknown": {"answer": {"target_latency_ms": None, "status": "UNKNOWN"}},
-    "patch": {"answer": "fixed", "files": [{"path": "calc.py", "content": "def per_item_us(total_us, count):\n    if count is None or count <= 0:\n        return None\n    return total_us / count\n"}]},
-    "explanation": {"answer": {"conclusion": "已知发生 OOM 且没有计时样本；性能未知，不作为有效测量；未获授权不重试。", "evidence_status": "UNAVAILABLE", "latency_ms": None}},
+    "numeric": {"answer": {"count": 2}},
+    "missing": {"answer": {"value": None}},
+    "patch": {"answer": "fixed", "files": [{"path": "calc.py", "content": "VALUE = 2\n"}]},
+    "explanation": {"answer": {"status": "ready"}},
 }
 BAD = {
-    "roofline": {"answer": {"compute_seconds": 0.01, "memory_seconds": 0.04, "lower_bound_seconds": 0.01, "evidence": "MEASURED"}},
-    "unknown": {"answer": {"target_latency_ms": 0, "status": "MEASURED"}},
+    "numeric": {"answer": {"count": -1}},
+    "missing": {"answer": {"value": 0}},
     "patch": {"answer": "done", "files": []},
-    "explanation": {"answer": {"conclusion": "Retry it.", "evidence_status": "MEASURED", "latency_ms": 0}},
+    "explanation": {"answer": {"status": "pending"}},
 }
-JUDGE = {"adapter": "fixture", "responses": {"explanation.rubric": {"answer": {"verdict": True, "reason": "合成夹具符合给定 rubric。", "evidence": [{"source": "answer", "quote": "OOM"}]}}}}
+JUDGE = {"adapter": "fixture", "responses": {"explanation.rubric": {"answer": {
+    "verdict": True, "reason": "The fixture is ready.", "evidence": [{"source": "answer", "quote": "ready"}]
+}}}}
+
+
+def write_smoke_pack(directory: Path) -> None:
+    checks = {
+        "numeric": [{"id": "count", "type": "number", "path": ["count"], "expected": 2}],
+        "missing": [{"id": "null", "type": "json_equal", "path": ["value"], "expected": None}],
+        "patch": [{"id": "file", "type": "python", "script": "verify_patch.py"}],
+        "explanation": [
+            {"id": "status", "type": "json_equal", "path": ["status"], "expected": "ready"},
+            {"id": "rubric", "type": "llm_rubric", "criteria": ["Cite the fixture status."]},
+        ],
+    }
+    for name, case_checks in checks.items():
+        case_dir = directory / name
+        case_dir.mkdir(parents=True)
+        case = {"id": name, "category": "coding", "prompt": "Return the test value.",
+                "inputs": {}, "allowed_write_paths": [], "checks": case_checks}
+        if name == "patch":
+            case["inputs"] = {"calc.py": "VALUE = 1\n", "NOTICE.txt": "protected\n"}
+            case["allowed_write_paths"] = ["calc.py"]
+            (case_dir / "verify_patch.py").write_text(
+                "import sys\nfrom pathlib import Path\n"
+                "assert (Path(sys.argv[1]) / 'calc.py').read_text().strip() == 'VALUE = 2'\n",
+                encoding="utf-8",
+            )
+        write_json(case_dir / "case.json", case)
+    write_json(directory / "pack.json", {
+        "schema_version": 1, "id": "fixture", "version": "20261110", "visibility": "public",
+        "synthetic": True, "purpose": "smoke", "cases": [f"{name}/case.json" for name in checks],
+    })
 
 
 def demo_config():
