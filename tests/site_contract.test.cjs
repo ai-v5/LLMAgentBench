@@ -123,6 +123,25 @@ assert.ok(scores.every(score => Number.isFinite(score) && score >= 0 && score <=
 assert.deepEqual(scores, scores.slice().sort((a, b) => b - a));
 assert.doesNotMatch(table[1], /engineering-1017-efforts/, 'Old 1017 rows must be gone');
 assert.doesNotMatch(html, /engineering-public-luna-sol-r1/, 'The old Sol result must not be linked');
+const testA = fs.readFileSync(path.join(root, 'test-a.html'), 'utf8');
+assert.match(html, /href="test-a\.html">测试A<\/a>/);
+assert.match(testA, /href="\.\/">算子性能建模<\/a>/);
+assert.match(testA, /href="test-a\.html" aria-current="page">测试A<\/a>/);
+const aggregateTable = testA.match(/<table\b[^>]*>([\s\S]+?)<\/table>/)[1];
+const aggregateRows = [...aggregateTable.matchAll(/<tr>([\s\S]+?)<\/tr>/g)].map(row =>
+  [...row[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)].map(cell => cell[1].replace(/<[^>]+>/g, ''))
+);
+assert.deepEqual(aggregateRows, [
+  ['排名', '模型', '均分', '交付率'],
+  ['1', 'GPT-6.1 Terra', '90.27', '100%'],
+  ['2', 'GPT-6.2 Astra', '89.14', '100%'],
+  ['3', 'GPT-6.2 Sol', '88.94', '100%'],
+  ['4', 'DeepSeek V4.1 Flash 1017', '86.42', '100%'],
+  ['5', 'GLM 5.3', '82.67', '66.7%']
+]);
+assert.doesNotMatch(aggregateTable, /<!--|\bdata-[\w-]+=|\b(?:href|src)=/i, 'Aggregate rows have no attached details');
+assert.deepEqual([...testA.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map(tag => tag[0]),
+  ['<script src="site/analytics.js" defer></script>'], 'The public table must not load a results payload');
 const report = fs.readFileSync(path.join(root, 'results/20261111-model-results.md'), 'utf8');
 const oldReport = fs.readFileSync(path.join(root, 'results/engineering-overall-ale-r1/report.md'), 'utf8');
 assert.match(report, /部分 Sol 新增样本与其他模型评测的执行窗口重叠/);

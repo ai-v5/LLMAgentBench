@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="测试A的模型均分和交付率。">
+  <meta name="theme-color" content="#f5f6f1">
+  <title>测试A | LLMAgentBench</title>
+  <link rel="icon" type="image/svg+xml" href="site/favicon.svg">
+  <link rel="stylesheet" href="site/styles.css?v=20261118">
+  <link rel="stylesheet" href="site/leaderboards.css">
+<style>#analytics-consent:not([hidden]){position:fixed;z-index:1000;bottom:0;left:0;right:0;padding:1rem;background:#fff;color:#222;box-shadow:0 -2px 12px #0003}#analytics-consent p{margin:0 0 .5rem}</style>
+<script src="site/analytics.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>LLMAgentBench</a>
+      <nav class="score-tabs" aria-label="评分榜单">
+        <a href="./">算子性能建模</a>
+        <a href="test-a.html" aria-current="page">测试A</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell score-page" id="top">
+    <h1>测试A</h1>
+    <p class="score-note" id="score-note">均分仅统计成功交付的结果，交付率按全部尝试计算。</p>
+    <div class="leaderboard-card">
+      <table class="leaderboard" aria-label="测试A评分" aria-describedby="score-note">
+        <colgroup><col class="rank-column"><col><col class="score-column"><col class="score-column"></colgroup>
+        <thead><tr><th scope="col">排名</th><th scope="col">模型</th><th scope="col" aria-sort="descending">均分</th><th scope="col">交付率</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="rank">1</td><th scope="row">GPT-6.1 Terra</th>
+            <td><span class="score-value">90.27</span></td><td class="delivery-rate">100%</td>
+          </tr>
+          <tr>
+            <td class="rank">2</td><th scope="row">GPT-6.2 Astra</th>
+            <td><span class="score-value">89.14</span></td><td class="delivery-rate">100%</td>
+          </tr>
+          <tr>
+            <td class="rank">3</td><th scope="row">GPT-6.2 Sol</th>
+            <td><span class="score-value">88.94</span></td><td class="delivery-rate">100%</td>
+          </tr>
+          <tr>
+            <td class="rank">4</td><th scope="row">DeepSeek V4.1 Flash 1017</th>
+            <td><span class="score-value">86.42</span></td><td class="delivery-rate">100%</td>
+          </tr>
+          <tr>
+            <td class="rank">5</td><th scope="row">GLM 5.3</th>
+            <td><span class="score-value">82.67</span></td><td class="delivery-rate">66.7%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="disclaimer" id="disclaimer" aria-labelledby="disclaimer-title">
+      <div><p class="eyebrow">DISCLAIMER</p><h2 id="disclaimer-title">免责声明</h2></div>
+      <div class="disclaimer-copy">
+        <p>本项目是实验性评估。结果仅描述所记录的任务、模型与执行器组合及运行环境，不保证其他场景下的表现或生产可用性，也不应作为重要决策的唯一依据。</p>
+        <p>自动检查可能误判，重要结果请结合实际任务独立核验。提交任务前请确认数据使用权限。</p>
+        <p>项目按 MIT 许可证提供，适用其中的无担保与责任限制条款。产品名称仅用于识别，不表示相关方参与或背书。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="shell footer-inner"><span>LLMAgentBench <span class="footer-muted">/ 测试A</span></span></div></footer>
+
+<div><button type="button" id="analytics-settings">统计设置</button></div>
+<div id="analytics-consent" role="region" aria-label="访问统计设置" hidden><p>经您允许，本网站使用 Google Analytics 统计页面访问和互动，可能使用 Cookie 并处理页面地址、设备信息与近似地区。拒绝后不加载统计代码。<a href="https://policies.google.com/privacy">Google 隐私权政策</a>。可随时通过“统计设置”更改选择。</p><p id="analytics-storage-warning" hidden>浏览器未能保存您的选择。本页已停止统计；请检查浏览器存储设置，清除此网站的本地存储，并关闭其他已打开的站点标签页后重新选择。</p><button type="button" id="analytics-accept">允许统计</button> <button type="button" id="analytics-reject">拒绝统计</button></div>
+</body>
+</html>

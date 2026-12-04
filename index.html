@@ -8,48 +8,7 @@
   <title>算子性能建模 · 试评得分 | LLMAgentBench</title>
   <link rel="icon" type="image/svg+xml" href="site/favicon.svg">
   <link rel="stylesheet" href="site/styles.css?v=20261118">
-  <style>
-    .score-page { width: min(980px, calc(100% - 32px)); padding-block: clamp(28px, 7vw, 76px); }
-    .score-page h1 { margin-bottom: 24px; font-size: clamp(28px, 5vw, 44px); }
-    .leaderboard-card { border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
-    .leaderboard { min-width: 0; table-layout: fixed; }
-    .leaderboard .rank-column { width: 12%; }
-    .leaderboard .score-column { width: 21%; }
-    .leaderboard .band-column { width: 35%; }
-    .leaderboard thead th, .leaderboard tbody tr > * { padding: 16px clamp(8px, 2vw, 24px); }
-    .leaderboard thead th { color: #405c50; background: #edf3eb; font-size: .875rem; }
-    .leaderboard tbody tr > * { color: var(--ink); font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
-    .leaderboard tbody th { min-width: 0; }
-    .leaderboard .rank { color: #527367; font-weight: 670; font-variant-numeric: tabular-nums; }
-    .leaderboard .score-value { display: block; color: var(--green); font-size: 1.5rem; font-weight: 760; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .score-meter { display: block; width: 100%; height: 5px; margin-top: 6px; appearance: none; border: 0; background: #e5eee7; border-radius: 6px; }
-    .score-meter::-webkit-meter-bar { background: #e5eee7; border: 0; border-radius: 6px; }
-    .score-meter::-webkit-meter-optimum-value { background: #398461; border-radius: 6px; }
-    .score-meter::-moz-meter-bar { background: #398461; border-radius: 6px; }
-    .leaderboard .band { border-left: 1px solid var(--line); background: #fbfcfa; }
-    .band-label { display: inline-block; margin-bottom: 5px; padding: 3px 8px; border-radius: 6px; color: #245c42; background: #e7f1e8; font-weight: 710; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .band-description { color: #3d5449; font-size: .9375rem; }
-    .score-guide { margin-top: 18px; }
-    .score-guide summary { cursor: pointer; padding: 8px 0; color: #305a47; font-weight: 650; }
-    .score-guide summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-    .guide-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
-    .guide-card { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 16px; }
-    .guide-card h2 { margin: 0 0 12px; font-size: 1.125rem; }
-    .range-list { margin: 0; }
-    .range-list > div { display: grid; grid-template-columns: 7ch minmax(0, 1fr); gap: 12px; border-top: 1px solid var(--line); padding-block: 8px; }
-    .range-list dt { color: var(--green); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .range-list dd { margin: 0; line-height: 1.5; }
-    @media (max-width: 620px) {
-      .leaderboard .rank-column { width: 15%; }
-      .leaderboard .score-column { width: 22%; }
-      .leaderboard .band-column { width: 31%; }
-      .leaderboard thead th, .leaderboard tbody tr > * { padding: 12px 7px; font-size: .875rem; }
-      .leaderboard .score-value { font-size: 1.125rem; }
-      .band-label { padding-inline: 4px; }
-      .band-description { font-size: .875rem; }
-      .guide-columns { grid-template-columns: 1fr; }
-    }
-  </style>
+  <link rel="stylesheet" href="site/leaderboards.css">
 <style>#analytics-consent:not([hidden]){position:fixed;z-index:1000;bottom:0;left:0;right:0;padding:1rem;background:#fff;color:#222;box-shadow:0 -2px 12px #0003}#analytics-consent p{margin:0 0 .5rem}</style>
 <script src="site/analytics.js" defer></script>
 </head>
@@ -57,6 +16,10 @@
   <header class="header">
     <div class="shell header-inner">
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>LLMAgentBench</a>
+      <nav class="score-tabs" aria-label="评分榜单">
+        <a href="./" aria-current="page">算子性能建模</a>
+        <a href="test-a.html">测试A</a>
+      </nav>
     </div>
   </header>
 
