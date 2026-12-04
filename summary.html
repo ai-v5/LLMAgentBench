@@ -29,22 +29,21 @@
     <h1 id="summary-title">汇总</h1>
     <div class="leaderboard-card">
       <table class="leaderboard summary-table" aria-labelledby="summary-title">
-        <colgroup><col><col class="model-column"><col><col></colgroup>
+        <colgroup><col class="model-column"><col><col></colgroup>
         <thead>
           <tr>
-            <th scope="col" aria-sort="descending"><button type="button" class="sort-button">算子性能建模得分<span class="sort-icon" aria-hidden="true"></span></button></th>
-            <th scope="col" data-sort-type="text"><button type="button" class="sort-button">模型<span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col" aria-sort="descending" data-sort-type="text"><button type="button" class="sort-button">模型名<span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col"><button type="button" class="sort-button">算子性能建模得分<span class="sort-icon" aria-hidden="true"></span></button></th>
             <th scope="col"><button type="button" class="sort-button">测试A均分<span class="sort-icon" aria-hidden="true"></span></button></th>
-            <th scope="col"><button type="button" class="sort-button">测试A交付率<span class="sort-icon" aria-hidden="true"></span></button></th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>91.58</td><th scope="row">GPT-6.2 Astra</th><td>89.14</td><td>100%</td></tr>
-          <tr><td>84.84</td><th scope="row">GPT-6.2 Sol</th><td>88.94</td><td>100%</td></tr>
-          <tr><td>77.52</td><th scope="row">Ergo</th><td>—</td><td>—</td></tr>
-          <tr><td>77.13</td><th scope="row">DeepSeek V4.1 Flash 1017</th><td>86.42</td><td>100%</td></tr>
-          <tr><td>69.99</td><th scope="row">GPT-6.1 Terra</th><td>90.27</td><td>100%</td></tr>
-          <tr><td>37.71</td><th scope="row">GLM 5.3</th><td>82.67</td><td>66.7%</td></tr>
+          <tr><th scope="row">GPT-6.2 Sol</th><td>84.84</td><td>88.94</td></tr>
+          <tr><th scope="row">GPT-6.2 Astra</th><td>91.58</td><td>89.14</td></tr>
+          <tr><th scope="row">GPT-6.1 Terra</th><td>69.99</td><td>90.27</td></tr>
+          <tr><th scope="row">GLM 5.3</th><td>37.71</td><td>82.67</td></tr>
+          <tr><th scope="row">Ergo</th><td>77.52</td><td>—</td></tr>
+          <tr><th scope="row">DeepSeek V4.1 Flash 1017</th><td>77.13</td><td>86.42</td></tr>
         </tbody>
       </table>
     </div>

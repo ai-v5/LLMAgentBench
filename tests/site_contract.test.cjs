@@ -150,19 +150,21 @@ for (const row of table[1].matchAll(/<tr>([\s\S]+?)<\/tr>/g)) {
   const model = row[1].match(/<th scope="row">([^<]+) \(high\)<\/th>/);
   if (!model) continue;
   const name = model[1] === 'DeepSeek V4.1' ? 'DeepSeek V4.1 Flash 1017' : model[1];
-  publishedScores.set(name, [row[1].match(/class="score-value">([\d.]+)/)[1], name, '—', '—']);
+  publishedScores.set(name, [name, row[1].match(/class="score-value">([\d.]+)/)[1], '—']);
 }
-for (const [, name, mean, rate] of aggregateRows.slice(1)) {
-  const score = publishedScores.get(name)?.[0] ?? '—';
-  publishedScores.set(name, [score, name, mean, rate]);
+for (const [, name, mean] of aggregateRows.slice(1)) {
+  const score = publishedScores.get(name)?.[1] ?? '—';
+  publishedScores.set(name, [name, score, mean]);
 }
 const summaryBody = summary.match(/<tbody>([\s\S]+?)<\/tbody>/)[1];
 const summaryRows = [...summaryBody.matchAll(/<tr>(.*?)<\/tr>/gs)].map(row =>
   [...row[1].matchAll(/<t[dh]\b[^>]*>([^<]*)<\/t[dh]>/g)].map(cell => cell[1])
 );
 assert.deepEqual(summaryRows, [...publishedScores.values()].sort((a, b) =>
-  (b[0] === '—' ? -1 : Number(b[0])) - (a[0] === '—' ? -1 : Number(a[0]))));
-assert.match(summary, /<thead>\s*<tr>\s*<th scope="col" aria-sort="descending"><button/);
+  b[0].localeCompare(a[0], 'zh-CN', { numeric: true })));
+assert.match(summary, /<thead>\s*<tr>\s*<th scope="col" aria-sort="descending" data-sort-type="text"><button/);
+assert.deepEqual([...summary.matchAll(/class="sort-button">([^<]+)/g)].map(match => match[1]),
+  ['模型名', '算子性能建模得分', '测试A均分']);
 const report = fs.readFileSync(path.join(root, 'results/20261111-model-results.md'), 'utf8');
 const oldReport = fs.readFileSync(path.join(root, 'results/engineering-overall-ale-r1/report.md'), 'utf8');
 assert.match(report, /部分 Sol 新增样本与其他模型评测的执行窗口重叠/);
