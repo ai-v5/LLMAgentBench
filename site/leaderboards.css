@@ -44,6 +44,10 @@
 .score-tabs a[aria-current="page"] { color: var(--green); border-color: currentColor; }
 .score-note { margin: -10px 0 20px; color: #405c50; font-size: .9375rem; }
 .leaderboard .delivery-rate { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.summary-table .model-column { width: 32%; }
+.summary-table thead th { padding: 0; white-space: normal; }
+.summary-table .sort-button { min-height: 44px; padding: 12px clamp(7px, 2vw, 24px); }
+.summary-table td { color: var(--green); font-weight: 650; font-variant-numeric: tabular-nums; }
 @media (max-width: 430px) {
   .score-tabs a { min-height: 44px; }
 }

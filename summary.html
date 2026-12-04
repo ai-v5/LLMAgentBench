@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="模型评分汇总。">
+  <meta name="theme-color" content="#f5f6f1">
+  <title>汇总 | LLMAgentBench</title>
+  <link rel="icon" type="image/svg+xml" href="site/favicon.svg">
+  <link rel="stylesheet" href="site/styles.css?v=20261118">
+  <link rel="stylesheet" href="site/leaderboards.css">
+<style>#analytics-consent:not([hidden]){position:fixed;z-index:1000;bottom:0;left:0;right:0;padding:1rem;background:#fff;color:#222;box-shadow:0 -2px 12px #0003}#analytics-consent p{margin:0 0 .5rem}</style>
+<script src="site/summary-sort.js" defer></script>
+<script src="site/analytics.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>LLMAgentBench</a>
+      <nav class="score-tabs" aria-label="评分榜单">
+        <a href="summary.html" aria-current="page">汇总</a>
+        <a href="./">算子性能建模</a>
+        <a href="test-a.html">测试A</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell score-page" id="top">
+    <h1 id="summary-title">汇总</h1>
+    <div class="leaderboard-card">
+      <table class="leaderboard summary-table" aria-labelledby="summary-title">
+        <colgroup><col><col class="model-column"><col><col></colgroup>
+        <thead>
+          <tr>
+            <th scope="col" aria-sort="descending"><button type="button" class="sort-button">算子性能建模得分<span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col" data-sort-type="text"><button type="button" class="sort-button">模型<span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col"><button type="button" class="sort-button">测试A均分<span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col"><button type="button" class="sort-button">测试A交付率<span class="sort-icon" aria-hidden="true"></span></button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>91.58</td><th scope="row">GPT-6.2 Astra</th><td>89.14</td><td>100%</td></tr>
+          <tr><td>84.84</td><th scope="row">GPT-6.2 Sol</th><td>88.94</td><td>100%</td></tr>
+          <tr><td>77.52</td><th scope="row">Ergo</th><td>—</td><td>—</td></tr>
+          <tr><td>77.13</td><th scope="row">DeepSeek V4.1 Flash 1017</th><td>86.42</td><td>100%</td></tr>
+          <tr><td>69.99</td><th scope="row">GPT-6.1 Terra</th><td>90.27</td><td>100%</td></tr>
+          <tr><td>37.71</td><th scope="row">GLM 5.3</th><td>82.67</td><td>66.7%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="shell footer-inner"><span>LLMAgentBench <span class="footer-muted">/ 汇总</span></span></div></footer>
+
+<div><button type="button" id="analytics-settings">统计设置</button></div>
+<div id="analytics-consent" role="region" aria-label="访问统计设置" hidden><p>经您允许，本网站使用 Google Analytics 统计页面访问和互动，可能使用 Cookie 并处理页面地址、设备信息与近似地区。拒绝后不加载统计代码。<a href="https://policies.google.com/privacy">Google 隐私权政策</a>。可随时通过“统计设置”更改选择。</p><p id="analytics-storage-warning" hidden>浏览器未能保存您的选择。本页已停止统计；请检查浏览器存储设置，清除此网站的本地存储，并关闭其他已打开的站点标签页后重新选择。</p><button type="button" id="analytics-accept">允许统计</button> <button type="button" id="analytics-reject">拒绝统计</button></div>
+</body>
+</html>
