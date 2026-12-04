@@ -142,6 +142,27 @@ assert.deepEqual(aggregateRows, [
 assert.doesNotMatch(aggregateTable, /<!--|\bdata-[\w-]+=|\b(?:href|src)=/i, 'Aggregate rows have no attached details');
 assert.deepEqual([...testA.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map(tag => tag[0]),
   ['<script src="site/analytics.js" defer></script>'], 'The public table must not load a results payload');
+const summary = fs.readFileSync(path.join(root, 'summary.html'), 'utf8');
+for (const page of [html, testA]) assert.match(page, /href="summary\.html">汇总<\/a>/);
+assert.match(summary, /href="summary\.html" aria-current="page">汇总<\/a>/);
+const publishedScores = new Map();
+for (const row of table[1].matchAll(/<tr>([\s\S]+?)<\/tr>/g)) {
+  const model = row[1].match(/<th scope="row">([^<]+) \(high\)<\/th>/);
+  if (!model) continue;
+  const name = model[1] === 'DeepSeek V4.1' ? 'DeepSeek V4.1 Flash 1017' : model[1];
+  publishedScores.set(name, [row[1].match(/class="score-value">([\d.]+)/)[1], name, '—', '—']);
+}
+for (const [, name, mean, rate] of aggregateRows.slice(1)) {
+  const score = publishedScores.get(name)?.[0] ?? '—';
+  publishedScores.set(name, [score, name, mean, rate]);
+}
+const summaryBody = summary.match(/<tbody>([\s\S]+?)<\/tbody>/)[1];
+const summaryRows = [...summaryBody.matchAll(/<tr>(.*?)<\/tr>/gs)].map(row =>
+  [...row[1].matchAll(/<t[dh]\b[^>]*>([^<]*)<\/t[dh]>/g)].map(cell => cell[1])
+);
+assert.deepEqual(summaryRows, [...publishedScores.values()].sort((a, b) =>
+  (b[0] === '—' ? -1 : Number(b[0])) - (a[0] === '—' ? -1 : Number(a[0]))));
+assert.match(summary, /<thead>\s*<tr>\s*<th scope="col" aria-sort="descending"><button/);
 const report = fs.readFileSync(path.join(root, 'results/20261111-model-results.md'), 'utf8');
 const oldReport = fs.readFileSync(path.join(root, 'results/engineering-overall-ale-r1/report.md'), 'utf8');
 assert.match(report, /部分 Sol 新增样本与其他模型评测的执行窗口重叠/);
