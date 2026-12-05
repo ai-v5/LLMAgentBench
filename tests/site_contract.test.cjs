@@ -161,9 +161,10 @@ const summaryBody = summary.match(/<tbody>([\s\S]+?)<\/tbody>/)[1];
 const summaryRows = [...summaryBody.matchAll(/<tr>(.*?)<\/tr>/gs)].map(row =>
   [...row[1].matchAll(/<t[dh]\b[^>]*>([^<]*)<\/t[dh]>/g)].map(cell => cell[1])
 );
-assert.deepEqual(summaryRows, [...publishedScores.values()].sort((a, b) =>
-  b[0].localeCompare(a[0], 'zh-CN', { numeric: true })));
-assert.match(summary, /<thead>\s*<tr>\s*<th scope="col" aria-sort="descending" data-sort-type="text"><button/);
+const modelingScore = row => row[1] === '—' ? -Infinity : Number(row[1]);
+assert.deepEqual(summaryRows, [...publishedScores.values()].sort((a, b) => modelingScore(b) - modelingScore(a)));
+assert.deepEqual([...summary.matchAll(/<th\b[^>]*aria-sort="([^"]+)"[^>]*><button[^>]*>([^<]+)/g)]
+  .map(([, direction, label]) => [label, direction]), [['算子性能建模得分', 'descending']]);
 assert.deepEqual([...summary.matchAll(/class="sort-button">([^<]+)/g)].map(match => match[1]),
   ['模型名', '算子性能建模得分', '测试A均分']);
 const report = fs.readFileSync(path.join(root, 'results/20261111-model-results.md'), 'utf8');
