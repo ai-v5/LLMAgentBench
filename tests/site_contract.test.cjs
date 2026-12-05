@@ -137,7 +137,8 @@ assert.deepEqual(aggregateRows, [
   ['2', 'GPT-6.2 Astra', '89.14', '100%'],
   ['3', 'GPT-6.2 Sol', '88.94', '100%'],
   ['4', 'DeepSeek V4.1 Flash 1017', '86.42', '100%'],
-  ['5', 'GLM 5.3', '82.67', '66.7%']
+  ['5', 'GLM 5.3', '82.67', '66.7%'],
+  ['6', 'Qwen4-35B-A3B-FP8', '79.46', '100%']
 ]);
 assert.doesNotMatch(aggregateTable, /<!--|\bdata-[\w-]+=|\b(?:href|src)=/i, 'Aggregate rows have no attached details');
 assert.deepEqual([...testA.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map(tag => tag[0]),
