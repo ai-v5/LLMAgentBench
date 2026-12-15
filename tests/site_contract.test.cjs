@@ -136,9 +136,10 @@ assert.deepEqual(aggregateRows, [
   ['1', 'GPT-6.1 Terra', '90.27', '100%'],
   ['2', 'GPT-6.2 Astra', '89.14', '100%'],
   ['3', 'GPT-6.2 Sol', '88.94', '100%'],
-  ['4', 'DeepSeek V4.1 Flash 1017', '86.42', '100%'],
-  ['5', 'GLM 5.3', '82.67', '66.7%'],
-  ['6', 'Qwen4-35B-A3B-FP8', '79.46', '100%']
+  ['4', 'DeepSeek V4.1 Flash 1214 (max)', '87.66', '66.7%'],
+  ['5', 'DeepSeek V4.1 Flash 1017 (high)', '86.42', '100%'],
+  ['6', 'GLM 5.3', '82.67', '66.7%'],
+  ['7', 'Qwen4-35B-A3B-FP8', '79.46', '100%']
 ]);
 assert.doesNotMatch(aggregateTable, /<!--|\bdata-[\w-]+=|\b(?:href|src)=/i, 'Aggregate rows have no attached details');
 assert.deepEqual([...testA.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map(tag => tag[0]),
@@ -148,11 +149,14 @@ for (const page of [html, testA]) assert.match(page, /href="summary\.html">汇�
 assert.match(summary, /href="summary\.html" aria-current="page">汇总<\/a>/);
 const publishedScores = new Map();
 for (const row of table[1].matchAll(/<tr>([\s\S]+?)<\/tr>/g)) {
-  const model = row[1].match(/<th scope="row">([^<]+) \(high\)<\/th>/);
+  const model = row[1].match(/<th scope="row">([^<]+)<\/th>/);
   if (!model) continue;
-  const name = model[1] === 'DeepSeek V4.1' ? 'DeepSeek V4.1 Flash 1017' : model[1];
+  const name = aggregateRows.some(([, label]) => label === model[1]) ? model[1] : model[1].replace(/ \(high\)$/, '');
+  assert.ok(!publishedScores.has(name), 'Each model configuration must have its own row');
   publishedScores.set(name, [name, row[1].match(/class="score-value">([\d.]+)/)[1], '—']);
 }
+assert.equal(publishedScores.get('DeepSeek V4.1 Flash 1214 (max)')[1], '78.41');
+assert.equal(publishedScores.get('DeepSeek V4.1 Flash 1017 (high)')[1], '77.13');
 for (const [, name, mean] of aggregateRows.slice(1)) {
   const score = publishedScores.get(name)?.[1] ?? '—';
   publishedScores.set(name, [name, score, mean]);
