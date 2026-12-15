@@ -127,6 +127,7 @@ const testA = fs.readFileSync(path.join(root, 'test-a.html'), 'utf8');
 assert.match(html, /href="test-a\.html">测试A<\/a>/);
 assert.match(testA, /href="\.\/">算子性能建模<\/a>/);
 assert.match(testA, /href="test-a\.html" aria-current="page">测试A<\/a>/);
+assert.match(testA, /id="score-note">[^<]*Gemini 4 Neon[^<]*重放[^<]*放宽了长度限制/);
 const aggregateTable = testA.match(/<table\b[^>]*>([\s\S]+?)<\/table>/)[1];
 const aggregateRows = [...aggregateTable.matchAll(/<tr>([\s\S]+?)<\/tr>/g)].map(row =>
   [...row[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)].map(cell => cell[1].replace(/<[^>]+>/g, ''))
@@ -134,12 +135,15 @@ const aggregateRows = [...aggregateTable.matchAll(/<tr>([\s\S]+?)<\/tr>/g)].map(
 assert.deepEqual(aggregateRows, [
   ['排名', '模型', '均分', '交付率'],
   ['1', 'GPT-6.1 Terra', '90.27', '100%'],
-  ['2', 'GPT-6.2 Astra', '89.14', '100%'],
-  ['3', 'GPT-6.2 Sol', '88.94', '100%'],
-  ['4', 'DeepSeek V4.1 Flash 1214 (max)', '87.66', '66.7%'],
-  ['5', 'DeepSeek V4.1 Flash 1017 (high)', '86.42', '100%'],
-  ['6', 'GLM 5.3', '82.67', '66.7%'],
-  ['7', 'Qwen4-35B-A3B-FP8', '79.46', '100%']
+  ['2', 'Gemini 4 Neon', '89.48', '66.7%'],
+  ['3', 'GPT-6.3 Astra', '89.45', '100%'],
+  ['4', 'GPT-6.2 Astra', '89.14', '100%'],
+  ['5', 'GPT-6.2 Sol', '88.94', '100%'],
+  ['6', 'DeepSeek V4.1 Flash 1214 (max)', '87.66', '66.7%'],
+  ['7', 'Gemini 4 Hydrogen', '87.19', '66.7%'],
+  ['8', 'DeepSeek V4.1 Flash 1017 (high)', '86.42', '100%'],
+  ['9', 'GLM 5.3', '82.67', '66.7%'],
+  ['10', 'Qwen4-35B-A3B-FP8', '79.46', '100%']
 ]);
 assert.doesNotMatch(aggregateTable, /<!--|\bdata-[\w-]+=|\b(?:href|src)=/i, 'Aggregate rows have no attached details');
 assert.deepEqual([...testA.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map(tag => tag[0]),
@@ -155,6 +159,9 @@ for (const row of table[1].matchAll(/<tr>([\s\S]+?)<\/tr>/g)) {
   assert.ok(!publishedScores.has(name), 'Each model configuration must have its own row');
   publishedScores.set(name, [name, row[1].match(/class="score-value">([\d.]+)/)[1], '—']);
 }
+assert.equal(publishedScores.get('GPT-6.3 Astra')[1], '93.46');
+assert.equal(publishedScores.get('Gemini 4 Neon')[1], '91.21');
+assert.equal(publishedScores.get('Gemini 4 Hydrogen')[1], '89.07');
 assert.equal(publishedScores.get('DeepSeek V4.1 Flash 1214 (max)')[1], '78.41');
 assert.equal(publishedScores.get('DeepSeek V4.1 Flash 1017 (high)')[1], '77.13');
 for (const [, name, mean] of aggregateRows.slice(1)) {
