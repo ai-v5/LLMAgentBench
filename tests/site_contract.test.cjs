@@ -128,6 +128,7 @@ assert.match(html, /href="test-a\.html">测试A<\/a>/);
 assert.match(testA, /href="\.\/">算子性能建模<\/a>/);
 assert.match(testA, /href="test-a\.html" aria-current="page">测试A<\/a>/);
 assert.match(testA, /id="score-note">[^<]*Gemini 4 Neon[^<]*重放[^<]*放宽了长度限制/);
+assert.match(testA, /id="score-note">[^<]*GLM5\.3\(2\) max[^<]*取消了提交长度限制/);
 const aggregateTable = testA.match(/<table\b[^>]*>([\s\S]+?)<\/table>/)[1];
 const aggregateRows = [...aggregateTable.matchAll(/<tr>([\s\S]+?)<\/tr>/g)].map(row =>
   [...row[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)].map(cell => cell[1].replace(/<[^>]+>/g, ''))
@@ -142,8 +143,9 @@ assert.deepEqual(aggregateRows, [
   ['6', 'DeepSeek V4.1 Flash 1214 (max)', '87.66', '66.7%'],
   ['7', 'Gemini 4 Hydrogen', '87.19', '66.7%'],
   ['8', 'DeepSeek V4.1 Flash 1017 (high)', '86.42', '100%'],
-  ['9', 'GLM 5.3', '82.67', '66.7%'],
-  ['10', 'Qwen4-35B-A3B-FP8', '79.46', '100%']
+  ['9', 'GLM5.3(2) max', '86.11', '100%'],
+  ['10', 'GLM 5.3', '82.67', '66.7%'],
+  ['11', 'Qwen4-35B-A3B-FP8', '79.46', '100%']
 ]);
 assert.doesNotMatch(aggregateTable, /<!--|\bdata-[\w-]+=|\b(?:href|src)=/i, 'Aggregate rows have no attached details');
 assert.deepEqual([...testA.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map(tag => tag[0]),
@@ -162,6 +164,8 @@ for (const row of table[1].matchAll(/<tr>([\s\S]+?)<\/tr>/g)) {
 assert.equal(publishedScores.get('GPT-6.3 Astra')[1], '93.46');
 assert.equal(publishedScores.get('Gemini 4 Neon')[1], '91.21');
 assert.equal(publishedScores.get('Gemini 4 Hydrogen')[1], '89.07');
+assert.equal(publishedScores.get('GLM5.3(2) max')[1], '80.59');
+assert.equal(publishedScores.get('GLM 5.3')[1], '37.71');
 assert.equal(publishedScores.get('DeepSeek V4.1 Flash 1214 (max)')[1], '78.41');
 assert.equal(publishedScores.get('DeepSeek V4.1 Flash 1017 (high)')[1], '77.13');
 for (const [, name, mean] of aggregateRows.slice(1)) {
